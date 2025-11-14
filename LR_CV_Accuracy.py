@@ -8,6 +8,12 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import StratifiedKFold, train_test_split
 from sklearn.preprocessing import StandardScaler
 
+import matplotlib.pyplot as plt
+import seaborn as sns
+import scienceplots  
+plt.style.use('science')
+
+
 
 # ----------------------------
 # Data loading utilities
@@ -161,6 +167,47 @@ def evaluate_model_cv(
         "n_folds": n_folds,
     }
 
+# ----------------------------
+# Visualisation
+# ----------------------------
+def generate_accuracy_figure(save_path=None):
+
+    # Plot style
+    sns.set_context("poster", font_scale=1.5)
+    plt.figure(figsize=(10,8))
+
+    n = [10,12,14,16,18,20]
+    target_acc = [0.94, 0.93, 0.92, 0.91, 0.80, 0.75]
+
+    logistic_acc = [0.961, 0.963, 0.968, 0.967, 0.970, 0.972]
+    nn_acc       = [0.8, 0.8, 0.8, 0.8, 0.8, 0.8]
+
+    # Target accuracy line (red)
+    plt.plot(n, target_acc, c='r', label="Target Accuracies")
+    plt.scatter(n, target_acc, c='r')
+
+    ax = plt.gca()
+
+    # Logistic Regression line (blue)
+    plt.plot(n, logistic_acc, c='blue', label="Logistic Regression Accuracies")
+    plt.scatter(n, logistic_acc, c='blue')
+
+    # Neural Network line (dark green)
+    plt.plot(n, nn_acc, c='darkgreen', label="Neural Network Accuracies")
+    plt.scatter(n, nn_acc, c='darkgreen')
+
+    # Layout
+    plt.ylim((0.6, 1.03))
+    plt.xlim((7, 23))
+    plt.ylabel("Task Accuracy")
+    plt.xlabel("Feature Dimension of Kryptonite-2.0")
+
+    # Legend
+    plt.legend()
+
+    plt.tight_layout()
+    plt.savefig("accuracy_plot.png", dpi=300, bbox_inches='tight')
+
 
 # ----------------------------
 # Script entry point
@@ -286,3 +333,7 @@ if __name__ == "__main__":
 
         print("\n=== d=20 single-model CV ===")
         res_20 = evaluate_model_cv(X_20, y_20, single_feature_model_20, n_folds=5, random_state=42, verbose=True)
+
+
+
+    generate_accuracy_figure("accuracy_plot.png")
